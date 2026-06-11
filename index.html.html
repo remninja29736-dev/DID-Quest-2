@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DID Quest Deluxe</title>
+<style>
+body{margin:0;background:#111;color:white;font-family:monospace;text-align:center}
+canvas{border:4px solid white;margin-top:10px}
+#info{max-width:900px;margin:auto;padding:10px}
+</style>
+</head>
+<body>
+<h1>DID QUEST DELUXE</h1>
+<div id="info">
+Use <b>WASD</b> or <b>Arrow Keys</b> to move. Walk onto NPCs to learn about DID and complete your research quest.
+<div id="status">Topics Learned: 0/5</div>
+<div id="message">Find the first NPC!</div>
+</div>
+<canvas id="game" width="640" height="480"></canvas>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+
+const player={x:40,y:40,size:24};
+let learned=0;
+
+const npcs=[
+{x:120,y:80,title:"Definition",msg:"DID is a disorder involving two or more distinct identity states that can affect memory, emotions, and behavior.",done:false},
+{x:500,y:90,title:"History",msg:"DID was once called Multiple Personality Disorder. The name changed in 1994.",done:false},
+{x:120,y:350,title:"Symptoms",msg:"Symptoms can include memory gaps, dissociation, anxiety, depression, and identity changes.",done:false},
+{x:500,y:350,title:"Treatment",msg:"Psychotherapy is the primary treatment. Trauma-focused therapy may also help.",done:false},
+{x:310,y:220,title:"Case Study",msg:"The famous Sybil case helped bring public attention to DID.",done:false}
+];
+
+const keys={};
+addEventListener("keydown",e=>keys[e.key]=true);
+addEventListener("keyup",e=>keys[e.key]=false);
+
+function update(){
+ let s=3;
+ if(keys["ArrowUp"]||keys["w"]) player.y-=s;
+ if(keys["ArrowDown"]||keys["s"]) player.y+=s;
+ if(keys["ArrowLeft"]||keys["a"]) player.x-=s;
+ if(keys["ArrowRight"]||keys["d"]) player.x+=s;
+
+ player.x=Math.max(0,Math.min(c.width-player.size,player.x));
+ player.y=Math.max(0,Math.min(c.height-player.size,player.y));
+
+ npcs.forEach(n=>{
+   if(!n.done &&
+      Math.abs(player.x-n.x)<28 &&
+      Math.abs(player.y-n.y)<28){
+      n.done=true;
+      learned++;
+      document.getElementById("message").innerHTML="<b>"+n.title+":</b> "+n.msg;
+      document.getElementById("status").textContent="Topics Learned: "+learned+"/5";
+
+      if(learned===5){
+        document.getElementById("message").innerHTML=
+        "<h2>QUEST COMPLETE!</h2>You learned the Definition, History, Symptoms, Treatments, and Case Study needed for your DID project.";
+      }
+   }
+ });
+}
+
+function draw(){
+ ctx.fillStyle="#222";
+ ctx.fillRect(0,0,c.width,c.height);
+
+ ctx.fillStyle="gold";
+ npcs.forEach(n=>{
+   ctx.fillRect(n.x,n.y,24,24);
+   ctx.fillText(n.title,n.x-10,n.y-8);
+ });
+
+ ctx.fillStyle="cyan";
+ ctx.fillRect(player.x,player.y,player.size,player.size);
+
+ ctx.fillStyle="white";
+ ctx.fillText("School Town",270,20);
+}
+
+function loop(){
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
